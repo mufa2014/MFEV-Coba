@@ -1,1466 +1,674 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MF.EV Service System</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-    }
-  </script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inconsolata:wght@400;600;700&display=swap');
-    body { font-family: 'Inter', sans-serif; }
-    .font-mono-struk { font-family: 'Inconsolata', monospace; }
-
-    @media print {
-      @page {
-        size: 58mm auto;
-        margin: 0;
-      }
-      body {
-        width: 58mm;
-        margin: 0;
-        padding: 0;
-        background: #fff;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .thermal-receipt {
-        width: 58mm !important;
-        max-width: 58mm !important;
-        padding: 8px 4px !important;
-        font-size: 10px !important;
-        box-shadow: none !important;
-        border: none !important;
-        color: #000 !important;
-        background: #fff !important;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MF.EV SERVICE - Sistem Pencatatan & Pengingat Servis</title>
+    <!-- Tailwind CSS & FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {} }
+        }
+    </script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen pb-12 transition-colors duration-200">
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
 
-  <!-- TOP HEADER -->
-  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-sm w-full no-print transition-colors">
-    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl overflow-hidden bg-amber-500 flex items-center justify-center shrink-0 shadow-sm">
-          <img src="logo-mfev.png" alt="MF.EV Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fa-solid fa-bolt text-white text-xl\'></i>';">
-        </div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">MF.EV SERVICE</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Sistem Pencatatan &amp; Pengingat Servis</p>
-        </div>
-      </div>
-      
-      <div class="flex items-center gap-2">
-        <button onclick="toggleDarkMode()" id="btnDarkMode" title="Ganti Mode Gelap/Terang" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-amber-400 p-2 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all">
-          <i id="iconDarkMode" class="fa-solid fa-moon"></i>
-          <span id="textDarkMode" class="hidden md:inline">Gelap</span>
-        </button>
-
-        <button onclick="bukaModalRekap()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 sm:px-4 rounded-xl font-medium text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span class="hidden sm:inline">Rekap Bulanan</span>
-        </button>
-        <button onclick="muatData()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 sm:px-4 rounded-xl font-medium text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm">
-          <i class="fa-solid fa-rotate-right"></i>
-          <span class="hidden sm:inline">Muat Ulang</span>
-        </button>
-        <a href="pengingat.html" class="bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-3 py-2 sm:px-4 rounded-xl font-medium text-xs sm:text-sm flex items-center gap-2 transition-all">
-          <i class="fa-solid fa-bell text-amber-600 dark:text-amber-400"></i>
-          <span class="hidden sm:inline">Jadwal Pengingat</span>
-        </a>
-        <button onclick="bukaModalTambah()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 sm:px-4 rounded-xl font-medium text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm">
-          <i class="fa-solid fa-plus"></i>
-          <span class="hidden sm:inline">Tambah Transaksi</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- MAIN CONTAINER -->
-  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-4 no-print">
-
-    <!-- DASHBOARD CARDS -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex items-center justify-between transition-colors">
-        <div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Omset Bulan Ini</p>
-          <h3 id="cardOmsetBulanIni" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">Rp 0</h3>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
-          <i class="fa-solid fa-wallet"></i>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex items-center justify-between transition-colors">
-        <div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Unit Diservis (Bulan Ini)</p>
-          <h3 id="cardUnitBulanIni" class="text-lg font-bold text-slate-800 dark:text-white mt-0.5">0 Unit</h3>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">
-          <i class="fa-solid fa-motorcycle"></i>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex items-center justify-between transition-colors">
-        <div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Servis Berikutnya (Bulan Ini)</p>
-          <h3 id="cardJatuhTempo" class="text-lg font-bold text-amber-600 dark:text-amber-400 mt-0.5">0 Pelanggan</h3>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
-          <i class="fa-solid fa-bell"></i>
-        </div>
-      </div>
-    </div>
-
-    <!-- TABLE CONTAINER -->
-    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden w-full transition-colors">
-      <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-2 text-slate-800 dark:text-white font-bold text-base sm:text-lg">
-          <i class="fa-solid fa-list-check text-emerald-600 dark:text-emerald-400"></i>
-          <span>Riwayat Servis Pelanggan</span>
-        </div>
+    <!-- Container Utama -->
+    <div class="max-w-4xl mx-auto p-4 sm:p-6">
         
-        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-          <select id="filterMerk" onchange="filterTable()" class="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-            <option value="ALL">Semua Merk</option>
-          </select>
-
-          <select id="filterBulan" onchange="filterTable()" class="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-            <option value="ALL">Semua Bulan</option>
-            <option value="01">Januari</option>
-            <option value="02">Februari</option>
-            <option value="03">Maret</option>
-            <option value="04">April</option>
-            <option value="05">Mei</option>
-            <option value="06">Juni</option>
-            <option value="07">Juli</option>
-            <option value="08">Agustus</option>
-            <option value="09">September</option>
-            <option value="10">Oktober</option>
-            <option value="11">November</option>
-            <option value="12">Desember</option>
-          </select>
-
-          <select id="filterTahun" onchange="filterTable()" class="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
-            <option value="ALL">Semua Tahun</option>
-          </select>
-
-          <div class="relative flex-1 sm:w-52">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="searchInput" oninput="filterTable()" placeholder="Cari nama, plat, merk..." 
-              class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 placeholder-slate-400">
-          </div>
-        </div>
-      </div>
-
-      <div id="summaryBar" class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-        <div>Total Transaksi Tampil: <span id="summaryJumlah" class="font-bold text-slate-900 dark:text-white">0</span></div>
-        <div>Total Pendapatan Tampil: <span id="summaryTotalBiaya" class="font-extrabold text-emerald-600 dark:text-emerald-400">Rp 0</span></div>
-      </div>
-
-      <div class="overflow-x-auto w-full">
-        <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300 min-w-[950px]">
-          <thead class="bg-slate-50 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 font-semibold uppercase text-xs tracking-wider border-b border-slate-200 dark:border-slate-700">
-            <tr>
-              <th class="py-3.5 px-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" onclick="toggleUrutanTanggal()" title="Klik untuk mengubah urutan tanggal">
-                TANGGAL <i id="iconUrutanTanggal" class="fa-solid fa-sort-down ml-1"></i>
-              </th>
-              <th class="py-3.5 px-4">PELANGGAN</th>
-              <th class="py-3.5 px-4">KENDARAAN</th>
-              <th class="py-3.5 px-4">KM</th>
-              <th class="py-3.5 px-4">RINCIAN PEKERJAAN</th>
-              <th class="py-3.5 px-4">TOTAL BIAYA</th>
-              <th class="py-3.5 px-4 text-center">AKSI</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-100 dark:divide-slate-700/50">
-            <tr>
-              <td colspan="7" class="py-12 text-center text-slate-400">
-                <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-emerald-600"></i>
-                <p>Memuat data transaksi...</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </main>
-
-  <!-- MODAL REKAP BULANAN, STATISTIK TERBANYAK & TAHUNAN -->
-  <div id="modalRekap" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-100 dark:border-slate-700">
-      <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-chart-pie text-indigo-600 dark:text-indigo-400 text-lg"></i>
-          <h3 class="font-bold text-slate-900 dark:text-white text-base sm:text-lg">Rekap &amp; Statistik Servis</h3>
-        </div>
-        <button onclick="tutupModalRekap()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <div class="p-4 sm:p-6 overflow-y-auto space-y-5">
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3.5 bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl space-y-1.5">
-            <div class="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase flex items-center gap-1.5">
-              <i class="fa-solid fa-trophy text-amber-500"></i> Top 5 Merk Sering Diservis
+        <!-- Header Aplikasi -->
+        <header class="flex flex-col sm:flex-row justify-between items-center bg-slate-800 p-4 rounded-2xl shadow-lg mb-6 border border-slate-700 gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500 p-3 rounded-xl text-slate-900 font-bold text-xl shadow">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide">MF.EV SERVICE</h1>
+                    <p class="text-xs text-slate-400">Sistem Pencatatan & Pengingat Servis</p>
+                </div>
             </div>
-            <div id="rekapTopMerk" class="text-xs text-slate-700 dark:text-slate-300 space-y-1 font-medium">
-            </div>
-          </div>
-
-          <div class="p-3.5 bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 rounded-xl space-y-1.5">
-            <div class="text-xs font-bold text-indigo-800 dark:text-indigo-400 uppercase flex items-center gap-1.5">
-              <i class="fa-solid fa-users text-indigo-500"></i> Top 5 Pelanggan Sering Servis
-            </div>
-            <div id="rekapTopPelanggan" class="text-xs text-slate-700 dark:text-slate-300 space-y-1 font-medium">
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-calendar-day text-indigo-500"></i> Rincian Per Bulan
-          </h4>
-          <div id="rekapContainer" class="space-y-2.5">
-          </div>
-        </div>
-
-        <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
-          <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-calendar-check text-emerald-500"></i> Total Rekap Per Tahun
-          </h4>
-          <div id="rekapTahunanContainer" class="space-y-2.5">
-          </div>
-        </div>
-
-      </div>
-
-      <div class="p-4 border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between gap-2">
-        <button onclick="bukaModalEkspor()" title="Opsi Ekspor Data ke CSV" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all shadow-sm">
-          <i class="fa-solid fa-file-csv"></i>
-          <span>Ekspor ke CSV / Excel</span>
-        </button>
-        <button onclick="tutupModalRekap()" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs sm:text-sm font-medium transition-all">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL OPSI EKSPOR CSV -->
-  <div id="modalEkspor" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-md flex flex-col overflow-hidden border border-slate-100 dark:border-slate-700">
-      <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-file-csv text-emerald-600 dark:text-emerald-400 text-lg"></i>
-          <h3 class="font-bold text-slate-900 dark:text-white text-base sm:text-lg">Opsi Ekspor Laporan CSV</h3>
-        </div>
-        <button onclick="tutupModalEkspor()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-6 space-y-4">
-        <p class="text-xs text-slate-500 dark:text-slate-400">Pilih kriteria data yang ingin Anda unduh ke dalam laporan Excel/CSV:</p>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Bulan</label>
-            <select id="exportBulan" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
-              <option value="ALL">Semua Bulan</option>
-              <option value="01">Januari</option>
-              <option value="02">Februari</option>
-              <option value="03">Maret</option>
-              <option value="04">April</option>
-              <option value="05">Mei</option>
-              <option value="06">Juni</option>
-              <option value="07">Juli</option>
-              <option value="08">Agustus</option>
-              <option value="09">September</option>
-              <option value="10">Oktober</option>
-              <option value="11">November</option>
-              <option value="12">Desember</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tahun</label>
-            <select id="exportTahun" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
-              <option value="ALL">Semua Tahun</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Merk Kendaraan</label>
-          <select id="exportMerk" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
-            <option value="ALL">Semua Merk</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Pelanggan Spesifik</label>
-          <select id="exportPelanggan" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
-            <option value="ALL">Semua Pelanggan</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="p-4 border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 flex justify-end gap-2">
-        <button onclick="tutupModalEkspor()" class="px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-xs sm:text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
-          Batal
-        </button>
-        <button onclick="prosesEksporKeCSV()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shadow-sm">
-          <i class="fa-solid fa-download"></i>
-          <span>Unduh CSV</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL FORM -->
-  <div id="modalForm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-100 dark:border-slate-700">
-      
-      <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
-        <h3 id="modalTitle" class="font-bold text-slate-900 dark:text-white text-base sm:text-lg">Tambah Transaksi Servis</h3>
-        <button onclick="tutupModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
-        <input type="hidden" id="rowId">
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tanggal Servis</label>
-          <input type="date" id="inputTanggal" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nama Pelanggan</label>
-            <input type="text" id="inputNama" placeholder="Nama Pemilik" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">No. WhatsApp / HP</label>
-            <input type="text" id="inputNoHP" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Merk</label>
-            <input type="text" id="inputMerkMotor" placeholder="Uwinfly, Gesits, dll." class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tipe</label>
-            <input type="text" id="inputTipeMotor" placeholder="T3, G1, dll." class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kilometer (KM)</label>
-            <input type="text" id="inputKilometer" placeholder="Contoh: 12.500" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">No. Plat</label>
-            <input type="text" id="inputNoPlat" placeholder="B 1234 ABC" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-        </div>
-
-        <div class="space-y-3 pt-2">
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">Rincian Pekerjaan &amp; Biaya</label>
-
-          <div class="space-y-2" id="itemPekerjaanContainer">
-            <div class="flex gap-2 items-center row-pekerjaan">
-              <input type="text" class="input-jasa flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="1. Jasa / Sparepart">
-              <input type="number" class="input-biaya w-32 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm text-right focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="0" oninput="hitungTotalBiaya()">
-            </div>
-            <div class="flex gap-2 items-center row-pekerjaan">
-              <input type="text" class="input-jasa flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="2. Jasa / Sparepart">
-              <input type="number" class="input-biaya w-32 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm text-right focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="0" oninput="hitungTotalBiaya()">
-            </div>
-            <div class="flex gap-2 items-center row-pekerjaan">
-              <input type="text" class="input-jasa flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="3. Jasa / Sparepart">
-              <input type="number" class="input-biaya w-32 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm text-right focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="0" oninput="hitungTotalBiaya()">
-            </div>
-            <div class="flex gap-2 items-center row-pekerjaan">
-              <input type="text" class="input-jasa flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="4. Jasa / Sparepart">
-              <input type="number" class="input-biaya w-32 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm text-right focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="0" oninput="hitungTotalBiaya()">
-            </div>
-            <div class="flex gap-2 items-center row-pekerjaan">
-              <input type="text" class="input-jasa flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="5. Jasa / Sparepart">
-              <input type="number" class="input-biaya w-32 px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm text-right focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" placeholder="0" oninput="hitungTotalBiaya()">
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl mt-3">
-            <span class="font-bold text-slate-800 dark:text-slate-200 text-sm tracking-wide uppercase">Total Biaya</span>
-            <span id="displayTotalBiaya" class="font-extrabold text-emerald-600 dark:text-emerald-400 text-lg">Rp 0</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Catatan Tambahan</label>
-            <input type="text" id="inputCatatan" placeholder="Catatan teknisi..." class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Jadwal Servis Berikutnya</label>
-            <input type="date" id="inputTanggalBerikutnya" class="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-          </div>
-        </div>
-
-      </div>
-
-      <div class="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 flex justify-end gap-2">
-        <button onclick="tutupModal()" class="px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
-          Batal
-        </button>
-        <button id="btnSimpan" onclick="simpanData()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition-all flex items-center gap-2 shadow-sm">
-          <i class="fa-solid fa-floppy-disk"></i> Simpan
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- MODAL STRUK SERVIS -->
-  <div id="modalStruk" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[380px] flex flex-col overflow-hidden border border-slate-200">
-      
-      <div id="areaStrukPrint" class="thermal-receipt p-5 bg-white font-mono-struk text-[11px] text-slate-900 space-y-3 w-full">
-        
-        <div class="text-center space-y-1 pb-2 border-b border-dashed border-slate-400">
-          <div class="w-10 h-10 mx-auto rounded-lg overflow-hidden bg-amber-500 flex items-center justify-center mb-1">
-            <img src="logo-mfev.png" alt="Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fa-solid fa-bolt text-white text-xl\'></i>';">
-          </div>
-          <h2 class="font-bold text-sm tracking-wide text-slate-900 uppercase">MF.EV SERVICE</h2>
-          <p class="text-[10px] text-slate-600">Spesialis Sepeda Listrik dan Motor Listrik</p>
-        </div>
-
-        <div class="space-y-1 text-[10px] border-b border-dashed border-slate-400 pb-2">
-          <div class="flex justify-between items-start">
-            <span class="text-slate-500 shrink-0">TGL:</span>
-            <span id="strukTanggal" class="font-bold text-slate-900 text-right break-words ml-2">-</span>
-          </div>
-          <div class="flex justify-between items-start">
-            <span class="text-slate-500 shrink-0">NAMA:</span>
-            <span id="strukNama" class="font-bold text-slate-900 text-right break-words ml-2">-</span>
-          </div>
-          <div class="flex justify-between items-start">
-            <span class="text-slate-500 shrink-0">NO HP:</span>
-            <span id="strukNoHP" class="font-bold text-slate-900 text-right break-words ml-2">-</span>
-          </div>
-          <div class="flex justify-between items-start">
-            <span class="text-slate-500 shrink-0">MOTOR:</span>
-            <span id="strukMotor" class="font-bold text-slate-900 text-right break-words ml-2">-</span>
-          </div>
-          <div class="flex justify-between items-start">
-            <span class="text-slate-500 shrink-0">PLAT/KM:</span>
-            <span id="strukPlatKM" class="font-bold text-slate-900 text-right break-words ml-2">-</span>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="font-bold uppercase tracking-wider text-[10px] text-slate-800">RINCIAN PEKERJAAN:</div>
-          <div id="strukListPekerjaan" class="space-y-1 text-[10px]">
-          </div>
-        </div>
-
-        <div class="border-t border-dashed border-slate-400 pt-2 flex justify-between items-center text-xs font-bold text-slate-900">
-          <span>TOTAL:</span>
-          <span id="strukTotalBiaya" class="text-emerald-700 text-sm">Rp 0</span>
-        </div>
-
-        <div id="strukContainerCatatan" class="border-t border-dashed border-slate-400 pt-2 space-y-0.5 hidden">
-          <div class="font-bold text-[10px] text-slate-800 uppercase">CATATAN:</div>
-          <div id="strukCatatan" class="text-[10px] text-slate-700 italic break-words">-</div>
-        </div>
-
-        <div class="text-center text-[9px] text-slate-500 border-t border-dashed border-slate-400 pt-2 leading-tight">
-          Terima kasih atas kunjungan Anda!<br>Simpan struk ini sebagai bukti.
-        </div>
-      </div>
-
-      <!-- STRUK ACTION BUTTONS -->
-      <div class="p-3 bg-slate-50 border-t border-slate-100 grid grid-cols-3 gap-1.5 no-print text-[11px]">
-        <button onclick="prosesCetakStruk()" class="bg-amber-500 hover:bg-amber-600 text-white py-2 px-1 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all shadow-sm">
-          <i class="fa-solid fa-print"></i> Cetak
-        </button>
-        <button onclick="prosesCetakStikerLabel()" title="Cetak Label Stiker Servis Berikunya" class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-1 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all shadow-sm">
-          <i class="fa-solid fa-tag"></i> Stiker
-        </button>
-        <button id="btnDownloadStruk" onclick="downloadStrukGambar()" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-1 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all shadow-sm">
-          <i class="fa-solid fa-download"></i> Unduh
-        </button>
-        <button id="btnShareStruk" onclick="shareStrukGambar()" class="bg-slate-700 hover:bg-slate-800 text-white py-2 px-1 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all shadow-sm">
-          <i class="fa-solid fa-share-nodes"></i> Share
-        </button>
-        <button onclick="kirimWhatsAppStrukTerpilih()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-1 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all shadow-sm">
-          <i class="fa-brands fa-whatsapp text-sm"></i> WA Teks
-        </button>
-        <button onclick="tutupModalStruk()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 px-1 rounded-xl font-semibold flex items-center justify-center gap-1 transition-all">
-          <i class="fa-solid fa-xmark"></i> Tutup
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqMV2lQsLeG2C70787Qw4zarJWv1023AxZj2XLuo_tUOMSVkash0ZeiXSs14BwqpI4/exec";
-    let rawData = [];
-    let currentStrukItem = null;
-    let isSortDesc = true;
-
-    document.addEventListener("DOMContentLoaded", function() {
-      initDarkMode();
-      muatData();
-    });
-
-    function initDarkMode() {
-      if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-        updateDarkModeUI(true);
-      } else {
-        document.documentElement.classList.remove('dark');
-        updateDarkModeUI(false);
-      }
-    }
-
-    function toggleDarkMode() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      updateDarkModeUI(isDark);
-    }
-
-    function updateDarkModeUI(isDark) {
-      const icon = document.getElementById("iconDarkMode");
-      const text = document.getElementById("textDarkMode");
-      if (isDark) {
-        icon.className = "fa-solid fa-sun text-amber-400";
-        text.innerText = "Terang";
-      } else {
-        icon.className = "fa-solid fa-moon text-slate-600";
-        text.innerText = "Gelap";
-      }
-    }
-
-    function formatNoHP(val) {
-      if (!val) return "";
-      let hp = String(val).trim().replace(/[^0-9]/g, "");
-      if (hp.startsWith("8")) hp = "0" + hp;
-      return hp;
-    }
-
-    function formatNoHPToWhatsApp(val) {
-      if (!val) return "";
-      let hp = String(val).trim().replace(/[^0-9]/g, "");
-      if (hp.startsWith("0")) {
-        hp = "62" + hp.substring(1);
-      } else if (hp.startsWith("8")) {
-        hp = "62" + hp;
-      }
-      return hp;
-    }
-
-    /* FITUR KIRIM WA DENGAN INTENT UNIVERSAL (PEMILIH APLIKASI WA) */
-    function kirimWhatsAppPesan(rowId) {
-      const item = rawData.find(d => Number(d.rowId) === Number(rowId));
-      if (!item) return;
-
-      const waNum = formatNoHPToWhatsApp(item.NoHP);
-      if (!waNum) {
-        alert("Nomor WhatsApp pelanggan tidak valid atau kosong!");
-        return;
-      }
-
-      const nama = item.Nama || "Pelanggan";
-      const kendaraan = `${item.MerkMotor || ''} ${item.TipeMotor || ''}`.trim() || "Kendaraan";
-      const totalBiaya = parseFloat(item.TotalBiaya) || 0;
-      const totalFormatted = "Rp " + totalBiaya.toLocaleString('id-ID');
-      const rincian = item.RincianPekerjaan || "-";
-      const catatan = item.Catatan || "-";
-      const tglBerikutnya = formatTanggalDisplay(item.TanggalBerikutnya);
-
-      let pesan = `Halo Kak *${nama}*,\n\n`;
-      pesan += `Terima kasih telah melakukan servis kendaraan *${kendaraan}* di *MF.EV Service*! ⚡\n\n`;
-      pesan += `📋 *Rincian Pekerjaan:*\n${rincian}\n\n`;
-      pesan += `💰 *Total Biaya:* ${totalFormatted}\n`;
-      if (catatan !== "-") {
-        pesan += `📝 *Catatan Teknisi:* ${catatan}\n`;
-      }
-      if (tglBerikutnya !== "-") {
-        pesan += `🗓 *Jadwal Servis Berkala Berikutnya:* ${tglBerikutnya}\n`;
-      }
-      pesan += `\nJika ada kendala, silakan hubungi kami kembali. Salam sehat & lancar di jalan! 🙏`;
-
-      const urlScheme = `whatsapp://send?phone=${waNum}&text=${encodeURIComponent(pesan)}`;
-      const urlWeb = `https://api.whatsapp.com/send?phone=${waNum}&text=${encodeURIComponent(pesan)}`;
-
-      window.location.href = urlScheme;
-      setTimeout(() => {
-        window.open(urlWeb, '_blank');
-      }, 500);
-    }
-
-    function kirimWhatsAppStrukTerpilih() {
-      if (currentStrukItem) {
-        kirimWhatsAppPesan(currentStrukItem.rowId);
-      }
-    }
-
-    function muatData() {
-      const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = '<tr><td colspan="7" class="py-12 text-center text-slate-400"><i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-emerald-600"></i><p>Memuat data dari Spreadsheet...</p></td></tr>';
-
-      fetch(SCRIPT_URL + "?t=" + new Date().getTime())
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) {
-            rawData = data;
-            isiOpsiTahun(rawData);
-            isiOpsiMerk(rawData);
-            isiOpsiPelangganExport(rawData);
-            updateDashboardCards(rawData);
-            filterTable();
-          } else {
-            tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-red-500 font-semibold">Gagal memuat data.</td></tr>';
-          }
-        })
-        .catch(err => {
-          tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">Gagal terhubung ke server/spreadsheet.</td></tr>';
-        });
-    }
-
-    function isiOpsiMerk(data) {
-      const selectMerk = document.getElementById("filterMerk");
-      const exportMerk = document.getElementById("exportMerk");
-      const merkSet = new Set();
-
-      data.forEach(item => {
-        if (item.MerkMotor && item.MerkMotor.trim() !== "") {
-          merkSet.add(item.MerkMotor.trim().toUpperCase());
-        }
-      });
-
-      const sortedMerk = Array.from(merkSet).sort();
-      let html = '<option value="ALL">Semua Merk</option>';
-      sortedMerk.forEach(m => {
-        html += `<option value="${m}">${m}</option>`;
-      });
-      selectMerk.innerHTML = html;
-      exportMerk.innerHTML = html;
-    }
-
-    function isiOpsiPelangganExport(data) {
-      const selectPelanggan = document.getElementById("exportPelanggan");
-      const pelangganSet = new Set();
-
-      data.forEach(item => {
-        if (item.Nama && item.Nama.trim() !== "") {
-          pelangganSet.add(item.Nama.trim());
-        }
-      });
-
-      const sortedPelanggan = Array.from(pelangganSet).sort();
-      let html = '<option value="ALL">Semua Pelanggan</option>';
-      sortedPelanggan.forEach(p => {
-        html += `<option value="${p}">${p}</option>`;
-      });
-      selectPelanggan.innerHTML = html;
-    }
-
-    function updateDashboardCards(data) {
-      const skrg = new Date();
-      const bulanSkrg = String(skrg.getMonth() + 1).padStart(2, '0');
-      const tahunSkrg = String(skrg.getFullYear());
-
-      let totalOmset = 0;
-      let totalUnit = 0;
-      let totalJatuhTempo = 0;
-
-      data.forEach(item => {
-        const isoServis = formatTanggalUntukInput(item.Tanggal);
-        if (isoServis && isoServis.includes("-")) {
-          const p = isoServis.split("-");
-          if (p[0] === tahunSkrg && p[1] === bulanSkrg) {
-            totalOmset += parseFloat(item.TotalBiaya) || 0;
-            totalUnit += 1;
-          }
-        }
-
-        const isoBerikutnya = formatTanggalUntukInput(item.TanggalBerikutnya);
-        if (isoBerikutnya && isoBerikutnya.includes("-")) {
-          const pB = isoBerikutnya.split("-");
-          if (pB[0] === tahunSkrg && pB[1] === bulanSkrg) {
-            totalJatuhTempo += 1;
-          }
-        }
-      });
-
-      document.getElementById("cardOmsetBulanIni").innerText = "Rp " + totalOmset.toLocaleString('id-ID');
-      document.getElementById("cardUnitBulanIni").innerText = totalUnit + " Unit";
-      document.getElementById("cardJatuhTempo").innerText = totalJatuhTempo + " Pelanggan";
-    }
-
-    function isiOpsiTahun(data) {
-      const selectTahun = document.getElementById("filterTahun");
-      const exportTahun = document.getElementById("exportTahun");
-      const tahunSet = new Set();
-      
-      data.forEach(item => {
-        const iso = formatTanggalUntukInput(item.Tanggal);
-        if (iso && iso.includes("-")) {
-          const yyyy = iso.split("-")[0];
-          if (yyyy && yyyy.length === 4) tahunSet.add(yyyy);
-        }
-      });
-
-      const sortedTahun = Array.from(tahunSet).sort().reverse();
-      let html = '<option value="ALL">Semua Tahun</option>';
-      sortedTahun.forEach(t => {
-        html += `<option value="${t}">${t}</option>`;
-      });
-      selectTahun.innerHTML = html;
-      exportTahun.innerHTML = html;
-    }
-
-    function toggleUrutanTanggal() {
-      isSortDesc = !isSortDesc;
-      const icon = document.getElementById("iconUrutanTanggal");
-      if (isSortDesc) {
-        icon.className = "fa-solid fa-sort-down ml-1";
-      } else {
-        icon.className = "fa-solid fa-sort-up ml-1";
-      }
-      filterTable();
-    }
-
-    function filterTable() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
-      const bulan = document.getElementById("filterBulan").value;
-      const tahun = document.getElementById("filterTahun").value;
-      const merk = document.getElementById("filterMerk").value;
-
-      let filtered = rawData.filter(d => {
-        const iso = formatTanggalUntukInput(d.Tanggal);
-        let matchBulan = true;
-        let matchTahun = true;
-        let matchMerk = true;
-
-        if (iso && iso.includes("-")) {
-          const parts = iso.split("-");
-          const yyyy = parts[0];
-          const mm = parts[1];
-
-          if (bulan !== "ALL" && mm !== bulan) matchBulan = false;
-          if (tahun !== "ALL" && yyyy !== tahun) matchTahun = false;
-        }
-
-        if (merk !== "ALL") {
-          const merkItem = (d.MerkMotor || "").trim().toUpperCase();
-          if (merkItem !== merk) matchMerk = false;
-        }
-
-        const matchSearch = (d.Nama && d.Nama.toLowerCase().includes(q)) ||
-          (d.NoHP && String(d.NoHP).toLowerCase().includes(q)) ||
-          (d.NoPlat && d.NoPlat.toLowerCase().includes(q)) ||
-          (d.MerkMotor && d.MerkMotor.toLowerCase().includes(q));
-
-        return matchBulan && matchTahun && matchMerk && matchSearch;
-      });
-
-      filtered.sort((a, b) => {
-        const dateA = new Date(formatTanggalUntukInput(a.Tanggal));
-        const dateB = new Date(formatTanggalUntukInput(b.Tanggal));
-        
-        if (isNaN(dateA.getTime())) return 1;
-        if (isNaN(dateB.getTime())) return -1;
-
-        return isSortDesc ? (dateB - dateA) : (dateA - dateB);
-      });
-
-      renderTable(filtered);
-    }
-
-    function renderTable(data) {
-      const tbody = document.getElementById("tableBody");
-      
-      let totalPendapatan = 0;
-      data.forEach(item => {
-        totalPendapatan += parseFloat(item.TotalBiaya) || 0;
-      });
-
-      document.getElementById("summaryJumlah").innerText = data.length + " Transaksi";
-      document.getElementById("summaryTotalBiaya").innerText = "Rp " + totalPendapatan.toLocaleString('id-ID');
-
-      if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data transaksi yang sesuai filter.</td></tr>';
-        return;
-      }
-
-      let html = "";
-      data.forEach(item => {
-        const hpFormatted = formatNoHP(item.NoHP);
-        const totalBiayaNum = parseFloat(item.TotalBiaya) || 0;
-
-        html += `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/50 transition-colors">
-          <td class="py-4 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatTanggalDisplay(item.Tanggal)}</td>
-          <td class="py-4 px-4">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              ${item.Nama || '-'}
-              ${hpFormatted ? `<button onclick="simpanKontakVCF('${item.Nama || 'Pelanggan MFEV'}', '${hpFormatted}')" title="Simpan ke Kontak HP" class="text-slate-400 hover:text-emerald-600 text-xs p-1"><i class="fa-solid fa-user-plus"></i></button>` : ''}
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-mono">${hpFormatted || '-'}</div>
-          </td>
-          <td class="py-4 px-4">
-            <div class="font-medium text-slate-800 dark:text-slate-200">${item.MerkMotor || '-'} ${item.TipeMotor || ''}</div>
-            <div class="text-xs text-slate-400">Plat: ${item.NoPlat || '-'}</div>
-          </td>
-          <td class="py-4 px-4 text-xs font-mono text-slate-600 dark:text-slate-400">${item.Kilometer || '-'}</td>
-          <td class="py-4 px-4 text-xs text-slate-600 dark:text-slate-300 max-w-xs truncate" title="${item.RincianPekerjaan || ''}">${item.RincianPekerjaan || '-'}</td>
-          <td class="py-4 px-4 font-bold text-emerald-600 dark:text-emerald-400 text-xs whitespace-nowrap">Rp ${totalBiayaNum.toLocaleString('id-ID')}</td>
-          <td class="py-4 px-4 text-center whitespace-nowrap">
-            <div class="flex items-center justify-center gap-1">
-              <button onclick="kirimWhatsAppPesan(${item.rowId})" title="Kirim Pesan WhatsApp" class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-lg transition-all"><i class="fa-brands fa-whatsapp text-base"></i></button>
-              <button onclick="bukaModalStruk(${item.rowId})" title="Cetak / Share Struk" class="p-2 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 rounded-lg transition-all"><i class="fa-solid fa-receipt"></i></button>
-              <button onclick="editRow(${item.rowId})" title="Edit Data" class="p-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-all"><i class="fa-solid fa-pen-to-square"></i></button>
-              <button onclick="hapusRow(${item.rowId})" title="Hapus Data" class="p-2 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-all"><i class="fa-solid fa-trash-can"></i></button>
-            </div>
-          </td>
-        </tr>`;
-      });
-
-      tbody.innerHTML = html;
-    }
-
-    function bukaModalEkspor() {
-      document.getElementById("modalEkspor").classList.remove("hidden");
-    }
-
-    function tutupModalEkspor() {
-      document.getElementById("modalEkspor").classList.add("hidden");
-    }
-
-    function prosesEksporKeCSV() {
-      if (rawData.length === 0) return alert("Belum ada data untuk diekspor!");
-
-      const bulan = document.getElementById("exportBulan").value;
-      const tahun = document.getElementById("exportTahun").value;
-      const merk = document.getElementById("exportMerk").value;
-      const pelanggan = document.getElementById("exportPelanggan").value;
-
-      let filtered = rawData.filter(d => {
-        const iso = formatTanggalUntukInput(d.Tanggal);
-        let matchBulan = true;
-        let matchTahun = true;
-        let matchMerk = true;
-        let matchPelanggan = true;
-
-        if (iso && iso.includes("-")) {
-          const parts = iso.split("-");
-          if (bulan !== "ALL" && parts[1] !== bulan) matchBulan = false;
-          if (tahun !== "ALL" && parts[0] !== tahun) matchTahun = false;
-        }
-
-        if (merk !== "ALL") {
-          if ((d.MerkMotor || "").trim().toUpperCase() !== merk) matchMerk = false;
-        }
-
-        if (pelanggan !== "ALL") {
-          if ((d.Nama || "").trim() !== pelanggan) matchPelanggan = false;
-        }
-
-        return matchBulan && matchTahun && matchMerk && matchPelanggan;
-      });
-
-      if (filtered.length === 0) {
-        return alert("Tidak ada data transaksi yang cocok dengan kriteria filter ekspor yang Anda pilih.");
-      }
-
-      let csv = "Tanggal,Nama Pelanggan,No HP,Merk Motor,Tipe Motor,No Plat,Kilometer,Rincian Pekerjaan,Total Biaya,Catatan,Servis Berikutnya\n";
-
-      filtered.forEach(item => {
-        const row = [
-          `"${formatTanggalDisplay(item.Tanggal)}"`,
-          `"${item.Nama || ''}"`,
-          `"${formatNoHP(item.NoHP)}"`,
-          `"${item.MerkMotor || ''}"`,
-          `"${item.TipeMotor || ''}"`,
-          `"${item.NoPlat || ''}"`,
-          `"${item.Kilometer || ''}"`,
-          `"${(item.RincianPekerjaan || '').replace(/"/g, '""')}"`,
-          item.TotalBiaya || 0,
-          `"${(item.Catatan || '').replace(/"/g, '""')}"`,
-          `"${formatTanggalDisplay(item.TanggalBerikutnya)}"`
-        ];
-        csv += row.join(",") + "\n";
-      });
-
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", `Laporan_Servis_MFEV_${new Date().toISOString().split('T')[0]}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      tutupModalEkspor();
-      tutupModalRekap();
-    }
-
-    function prosesCetakStikerLabel() {
-      if (!currentStrukItem) return;
-
-      const tglServis = formatTanggalDisplay(currentStrukItem.Tanggal);
-      const tglBerikutnya = formatTanggalDisplay(currentStrukItem.TanggalBerikutnya);
-      const kendaraan = `${currentStrukItem.MerkMotor || ''} ${currentStrukItem.TipeMotor || ''}`.trim() || 'Motor Listrik';
-      const plat = currentStrukItem.NoPlat || '-';
-      const km = currentStrukItem.Kilometer || '-';
-      const nama = currentStrukItem.Nama || 'Pelanggan';
-
-      const win = window.open('', '', 'width=380,height=500');
-      win.document.write(`
-        <html>
-        <head>
-          <title>Stiker Servis - MF.EV</title>
-          <script src="https://cdn.tailwindcss.com"><\/script>
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;700&display=swap');
-            @page { size: 58mm auto; margin: 0; }
-            body { font-family: 'Inconsolata', monospace; width: 58mm; margin: 0; padding: 4px; background: #fff; }
-          </style>
-        </head>
-        <body>
-          <div class="border-2 border-black p-2 text-center rounded-lg space-y-1 text-slate-900">
-            <div class="font-black text-xs uppercase tracking-wide border-b border-black pb-1">
-              ⚡ MF.EV SERVICE ⚡
-            </div>
-            <div class="text-[9px] font-bold text-slate-700 uppercase">${kendaraan} (${plat})</div>
-            <div class="text-[9px] border-b border-black pb-1">An. ${nama} | KM: ${km}</div>
             
-            <div class="pt-1">
-              <div class="text-[9px] uppercase font-bold text-slate-600">Servis Terakhir:</div>
-              <div class="text-xs font-bold">${tglServis}</div>
+            <!-- Tombol Navigasi / Aksi Header -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleDarkMode()" id="btnTheme" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+                    <i id="iconDarkMode" class="fa-solid fa-moon text-slate-300"></i>
+                    <span id="textDarkMode">Gelap</span>
+                </button>
+                <button onclick="bukaModalTambah()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-900 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow transition">
+                    <i class="fa-solid fa-plus"></i> Tambah Servis
+                </button>
+            </div>
+        </header>
+
+        <!-- Ringkasan Statistik Bulan Ini -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 shadow flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 font-medium uppercase">Omset Bulan Ini</p>
+                    <h3 id="statOmset" class="text-lg font-bold text-emerald-400 mt-1">Rp 0</h3>
+                </div>
+                <div class="bg-emerald-500/10 text-emerald-400 p-3 rounded-xl"><i class="fa-solid fa-wallet text-lg"></i></div>
+            </div>
+            <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 shadow flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 font-medium uppercase">Total Unit Diservis (Bulan Ini)</p>
+                    <h3 id="statUnit" class="text-lg font-bold text-sky-400 mt-1">0 Unit</h3>
+                </div>
+                <div class="bg-sky-500/10 text-sky-400 p-3 rounded-xl"><i class="fa-solid fa-motorcycle text-lg"></i></div>
+            </div>
+            <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 shadow flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 font-medium uppercase">Servis Berikutnya (Bulan Ini)</p>
+                    <h3 id="statPengingat" class="text-lg font-bold text-amber-400 mt-1">0 Pelanggan</h3>
+                </div>
+                <div class="bg-amber-500/10 text-amber-400 p-3 rounded-xl"><i class="fa-solid fa-bell text-lg"></i></div>
+            </div>
+        </div>
+
+        <!-- Tabel Riwayat Servis -->
+        <div class="bg-slate-800 rounded-2xl border border-slate-700 shadow-lg overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-emerald-400"></i> Riwayat Servis Pelanggan
+                </h2>
+                
+                <!-- Filter & Pencarian -->
+                <div class="flex flex-wrap gap-2">
+                    <select id="filterMerk" onchange="renderTabel()" class="bg-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 border border-slate-600 focus:outline-none">
+                        <option value="">Semua Merk</option>
+                    </select>
+                    <select id="filterBulan" onchange="renderTabel()" class="bg-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 border border-slate-600 focus:outline-none">
+                        <option value="">Semua Bulan</option>
+                    </select>
+                    <select id="filterTahun" onchange="renderTabel()" class="bg-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 border border-slate-600 focus:outline-none">
+                        <option value="">Semua Tahun</option>
+                    </select>
+                    <div class="relative flex-1 sm:w-48">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400"><i class="fa-solid fa-search text-xs"></i></span>
+                        <input type="text" id="inputCari" oninput="renderTabel()" placeholder="Cari nama, plat, merk..." class="w-full bg-slate-700 text-slate-200 text-xs rounded-xl pl-9 pr-3 py-2 border border-slate-600 focus:outline-none">
+                    </div>
+                </div>
             </div>
 
-            <div class="pt-1 bg-black text-white p-1 rounded mt-1">
-              <div class="text-[8px] uppercase tracking-wider font-semibold">Jadwal Servis Berikutnya:</div>
-              <div class="text-xs font-extrabold tracking-wider">${tglBerikutnya !== '-' ? tglBerikutnya : '1 Bulan Lagi'}</div>
+            <!-- Tabel Data -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-700/50 text-slate-400 uppercase tracking-wider border-b border-slate-700">
+                            <th class="p-3 cursor-pointer" onclick="sortTabel('Tanggal')">Tanggal <i class="fa-solid fa-sort"></i></th>
+                            <th class="p-3">Pelanggan</th>
+                            <th class="p-3">Kendaraan</th>
+                            <th class="p-3">KM</th>
+                            <th class="p-3">Rincian Pekerjaan & Biaya</th>
+                            <th class="p-3 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelData" class="divide-y divide-slate-700">
+                        <tr>
+                            <td colspan="6" class="p-6 text-center text-slate-400">Memuat data dari server...</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-
-            <div class="text-[8px] pt-1 text-slate-600 italic">
-              "Rawat Baterai & Motor Berkala"
-            </div>
-          </div>
-        </body>
-        </html>
-      `);
-      win.document.close();
-      win.focus();
-      setTimeout(() => { win.print(); win.close(); }, 500);
-    }
-
-    function bukaModalRekap() {
-      const namaBulanMap = {
-        "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
-        "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
-        "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
-      };
-
-      const rekapBulanGroup = {};
-      const rekapTahunGroup = {};
-      const merkCounts = {};
-      const pelangganCounts = {};
-
-      rawData.forEach(item => {
-        if (item.MerkMotor && item.MerkMotor.trim() !== "") {
-          const m = item.MerkMotor.trim().toUpperCase();
-          merkCounts[m] = (merkCounts[m] || 0) + 1;
-        }
-
-        if (item.Nama && item.Nama.trim() !== "") {
-          const p = item.Nama.trim();
-          pelangganCounts[p] = (pelangganCounts[p] || 0) + 1;
-        }
-
-        const iso = formatTanggalUntukInput(item.Tanggal);
-        if (iso && iso.includes("-")) {
-          const parts = iso.split("-");
-          const yyyy = parts[0];
-          const mm = parts[1];
-          const keyBulan = yyyy + "-" + mm;
-          const nominal = parseFloat(item.TotalBiaya) || 0;
-
-          if (!rekapBulanGroup[keyBulan]) {
-            rekapBulanGroup[keyBulan] = { total: 0, count: 0, year: yyyy, month: mm };
-          }
-          rekapBulanGroup[keyBulan].total += nominal;
-          rekapBulanGroup[keyBulan].count += 1;
-
-          if (!rekapTahunGroup[yyyy]) {
-            rekapTahunGroup[yyyy] = { total: 0, count: 0, year: yyyy };
-          }
-          rekapTahunGroup[yyyy].total += nominal;
-          rekapTahunGroup[yyyy].count += 1;
-        }
-      });
-
-      const sortedMerk = Object.keys(merkCounts).sort((a,b) => merkCounts[b] - merkCounts[a]).slice(0, 5);
-      const elTopMerk = document.getElementById("rekapTopMerk");
-      if (sortedMerk.length === 0) {
-        elTopMerk.innerHTML = '<span class="text-slate-400 font-normal">-</span>';
-      } else {
-        elTopMerk.innerHTML = sortedMerk.map((m, idx) => `
-          <div class="flex justify-between items-center">
-            <span>${idx+1}. ${m}</span>
-            <span class="font-bold text-amber-700 dark:text-amber-400">${merkCounts[m]} Unit</span>
-          </div>
-        `).join("");
-      }
-
-      const sortedPelanggan = Object.keys(pelangganCounts).sort((a,b) => pelangganCounts[b] - pelangganCounts[a]).slice(0, 5);
-      const elTopPelanggan = document.getElementById("rekapTopPelanggan");
-      if (sortedPelanggan.length === 0) {
-        elTopPelanggan.innerHTML = '<span class="text-slate-400 font-normal">-</span>';
-      } else {
-        elTopPelanggan.innerHTML = sortedPelanggan.map((p, idx) => `
-          <div class="flex justify-between items-center">
-            <span class="truncate pr-2">${idx+1}. ${p}</span>
-            <span class="font-bold text-indigo-700 dark:text-indigo-400 whitespace-nowrap">${pelangganCounts[p]}x Servis</span>
-          </div>
-        `).join("");
-      }
-
-      const bulanKeysSorted = Object.keys(rekapBulanGroup).sort().reverse();
-      const containerBulan = document.getElementById("rekapContainer");
-
-      if (bulanKeysSorted.length === 0) {
-        containerBulan.innerHTML = '<div class="text-center py-4 text-slate-400 text-xs">Belum ada data rekap.</div>';
-      } else {
-        let htmlBulan = "";
-        bulanKeysSorted.forEach(k => {
-          const g = rekapBulanGroup[k];
-          const bulanNama = namaBulanMap[g.month] || g.month;
-          htmlBulan += `
-            <div class="p-3.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-between hover:border-indigo-200 transition-colors">
-              <div>
-                <div class="font-bold text-slate-800 dark:text-slate-200 text-sm">${bulanNama} ${g.year}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">${g.count} Transaksi Servis</div>
-              </div>
-              <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-sm">
-                Rp ${g.total.toLocaleString('id-ID')}
-              </div>
-            </div>
-          `;
-        });
-        containerBulan.innerHTML = htmlBulan;
-      }
-
-      const tahunKeysSorted = Object.keys(rekapTahunGroup).sort().reverse();
-      const containerTahun = document.getElementById("rekapTahunanContainer");
-
-      if (tahunKeysSorted.length === 0) {
-        containerTahun.innerHTML = '<div class="text-center py-4 text-slate-400 text-xs">Belum ada data rekap.</div>';
-      } else {
-        let htmlTahun = "";
-        tahunKeysSorted.forEach(y => {
-          const g = rekapTahunGroup[y];
-          htmlTahun += `
-            <div class="p-3.5 bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-between">
-              <div>
-                <div class="font-bold text-slate-900 dark:text-white text-sm">Tahun ${g.year}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">${g.count} Transaksi Servis Total</div>
-              </div>
-              <div class="font-black text-emerald-700 dark:text-emerald-400 text-base">
-                Rp ${g.total.toLocaleString('id-ID')}
-              </div>
-            </div>
-          `;
-        });
-        containerTahun.innerHTML = htmlTahun;
-      }
-
-      document.getElementById("modalRekap").classList.remove("hidden");
-    }
-
-    function tutupModalRekap() {
-      document.getElementById("modalRekap").classList.add("hidden");
-    }
-
-    function bukaModalStruk(rowId) {
-      const item = rawData.find(d => Number(d.rowId) === Number(rowId));
-      if (!item) return;
-      currentStrukItem = item;
-
-      document.getElementById("strukTanggal").innerText = formatTanggalDisplay(item.Tanggal);
-      document.getElementById("strukNama").innerText = item.Nama || '-';
-      document.getElementById("strukNoHP").innerText = formatNoHP(item.NoHP) || '-';
-      document.getElementById("strukMotor").innerText = `${item.MerkMotor || ''} ${item.TipeMotor || ''}`.trim() || '-';
-      document.getElementById("strukPlatKM").innerText = `${item.NoPlat || '-'} / ${item.Kilometer || '-'} KM`;
-
-      const listContainer = document.getElementById("strukListPekerjaan");
-      if (item.RincianPekerjaan) {
-        const items = item.RincianPekerjaan.split(",");
-        listContainer.innerHTML = items.map(i => {
-          const textTrimmed = i.trim();
-          const match = textTrimmed.match(/^(.*?)(?:\s*\((?:Rp\.?\s*)?([\d.]+)\))?$/i);
-          
-          if (match && match[2]) {
-            const namaJasa = match[1].trim();
-            const harga = parseInt(match[2].replace(/\./g, '')).toLocaleString('id-ID');
-            return `<div class="flex justify-between items-start gap-2">
-                      <span class="break-words">• ${namaJasa}</span>
-                      <span class="font-semibold text-slate-900 whitespace-nowrap shrink-0">Rp ${harga}</span>
-                    </div>`;
-          } else {
-            return `<div class="flex justify-between items-start gap-2">
-                      <span class="break-words">• ${textTrimmed}</span>
-                    </div>`;
-          }
-        }).join("");
-      } else {
-        listContainer.innerHTML = '<div>-</div>';
-      }
-
-      const totalNum = parseFloat(item.TotalBiaya) || 0;
-      document.getElementById("strukTotalBiaya").innerText = "Rp " + totalNum.toLocaleString('id-ID');
-
-      const containerCatatan = document.getElementById("strukContainerCatatan");
-      const elCatatan = document.getElementById("strukCatatan");
-      if (item.Catatan && item.Catatan.trim() !== "") {
-        elCatatan.innerText = item.Catatan.trim();
-        containerCatatan.classList.remove("hidden");
-      } else {
-        elCatatan.innerText = "";
-        containerCatatan.classList.add("hidden");
-      }
-
-      document.getElementById("modalStruk").classList.remove("hidden");
-    }
-
-    function tutupModalStruk() {
-      document.getElementById("modalStruk").classList.add("hidden");
-    }
-
-    function prosesCetakStruk() {
-      const content = document.getElementById("areaStrukPrint").innerHTML;
-      const win = window.open('', '', 'width=400,height=600');
-      win.document.write(`
-        <html>
-        <head>
-          <title>Struk Servis - MF.EV</title>
-          <script src="https://cdn.tailwindcss.com"><\/script>
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;700&display=swap');
-            @page {
-              size: 58mm auto;
-              margin: 0;
-            }
-            body { 
-              font-family: 'Inconsolata', monospace; 
-              width: 58mm;
-              margin: 0; 
-              padding: 4px;
-              background: #fff; 
-            }
-          </style>
-        </head>
-        <body>
-          <div>${content}</div>
-        </body>
-        </html>
-      `);
-      win.document.close();
-      win.focus();
-      setTimeout(() => { win.print(); win.close(); }, 500);
-    }
-
-    function getNamaFileStruk() {
-      const nama = (currentStrukItem && currentStrukItem.Nama) 
-        ? currentStrukItem.Nama.trim().replace(/[^a-zA-Z0-9]/g, '_') 
-        : 'Pelanggan';
-
-      let tanggal = '';
-      if (currentStrukItem && currentStrukItem.Tanggal) {
-        tanggal = '_' + formatTanggalDisplay(currentStrukItem.Tanggal).replace(/[^a-zA-Z0-9-]/g, '');
-      }
-
-      return `Struk_MFEV_${nama}${tanggal}.png`;
-    }
-
-    function downloadStrukGambar() {
-      const area = document.getElementById("areaStrukPrint");
-      const btn = document.getElementById("btnDownloadStruk");
-      
-      const originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-
-      html2canvas(area, { scale: 3, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
-        const link = document.createElement("a");
-        const namaFile = getNamaFileStruk();
-
-        link.download = namaFile;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-      }).catch(err => {
-        alert("Gagal mengunduh gambar struk.");
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-      });
-    }
-
-    function shareStrukGambar() {
-      const area = document.getElementById("areaStrukPrint");
-      const btn = document.getElementById("btnShareStruk");
-      
-      const originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-
-      html2canvas(area, { scale: 3, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
-        canvas.toBlob(blob => {
-          if (!blob) {
-            alert("Gagal membuat gambar struk.");
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-            return;
-          }
-
-          const namaFile = getNamaFileStruk();
-          const file = new File([blob], namaFile, { type: "image/png" });
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({
-              files: [file],
-              title: 'Struk Servis MF.EV',
-              text: `Struk Servis MF.EV - ${currentStrukItem ? currentStrukItem.Nama : ''}`
-            }).then(() => {
-              btn.disabled = false;
-              btn.innerHTML = originalText;
-            }).catch(err => {
-              btn.disabled = false;
-              btn.innerHTML = originalText;
-            });
-          } else {
-            alert("Perangkat atau browser ini tidak mendukung fitur kirim gambar langsung. Gambar akan diunduh otomatis.");
-            const link = document.createElement("a");
-            link.download = file.name;
-            link.href = URL.createObjectURL(blob);
-            link.click();
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-          }
-        }, "image/png");
-      }).catch(err => {
-        alert("Gagal memproses gambar.");
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-      });
-    }
-
-    function hitungTotalBiaya() {
-      let total = 0;
-      document.querySelectorAll('.input-biaya').forEach(input => {
-        total += parseFloat(input.value) || 0;
-      });
-      document.getElementById('displayTotalBiaya').innerText = "Rp " + total.toLocaleString('id-ID');
-      return total;
-    }
-
-    function getRincianPekerjaanData() {
-      let arrayRincian = [];
-      document.querySelectorAll('.row-pekerjaan').forEach(row => {
-        const jasa = row.querySelector('.input-jasa').value.trim();
-        const biaya = parseFloat(row.querySelector('.input-biaya').value) || 0;
-        if (jasa !== "") {
-          arrayRincian.push(`${jasa} (Rp ${biaya.toLocaleString('id-ID')})`);
-        }
-      });
-      return {
-        rincianTeks: arrayRincian.join(", "),
-        totalBiaya: hitungTotalBiaya()
-      };
-    }
-
-    function simpanData() {
-      const btnSimpan = document.getElementById("btnSimpan");
-      const rowId = document.getElementById("rowId").value;
-      const dataPekerjaan = getRincianPekerjaanData();
-
-      const payload = {
-        action: rowId ? "update" : "create",
-        rowId: rowId || "",
-        Tanggal: document.getElementById("inputTanggal").value,
-        Kilometer: document.getElementById("inputKilometer").value,
-        Nama: document.getElementById("inputNama").value,
-        NoHP: document.getElementById("inputNoHP").value,
-        MerkMotor: document.getElementById("inputMerkMotor").value,
-        TipeMotor: document.getElementById("inputTipeMotor").value,
-        NoPlat: document.getElementById("inputNoPlat").value,
-        RincianPekerjaan: dataPekerjaan.rincianTeks,
-        TotalBiaya: dataPekerjaan.totalBiaya,
-        Catatan: document.getElementById("inputCatatan").value,
-        TanggalBerikutnya: document.getElementById("inputTanggalBerikutnya").value
-      };
-
-      btnSimpan.disabled = true;
-      btnSimpan.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-      .then(() => {
-        alert("Data berhasil disimpan!");
-        tutupModal();
-        muatData();
-      })
-      .catch(err => alert("Gagal menyimpan data."))
-      .finally(() => {
-        btnSimpan.disabled = false;
-        btnSimpan.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan';
-      });
-    }
-
-    function bukaModalTambah() {
-      document.getElementById("modalTitle").innerText = "Tambah Transaksi Servis";
-      document.getElementById("rowId").value = "";
-      document.getElementById("inputTanggal").value = new Date().toISOString().split("T")[0];
-      document.getElementById("inputKilometer").value = "";
-      document.getElementById("inputNama").value = "";
-      document.getElementById("inputNoHP").value = "";
-      document.getElementById("inputMerkMotor").value = "";
-      document.getElementById("inputTipeMotor").value = "";
-      document.getElementById("inputNoPlat").value = "";
-      document.getElementById("inputCatatan").value = "";
-      document.getElementById("inputTanggalBerikutnya").value = "";
-
-      document.querySelectorAll('.input-jasa').forEach(i => i.value = "");
-      document.querySelectorAll('.input-biaya').forEach(i => i.value = "");
-      hitungTotalBiaya();
-
-      document.getElementById("modalForm").classList.remove("hidden");
-    }
-
-    function editRow(rowId) {
-      const item = rawData.find(d => Number(d.rowId) === Number(rowId));
-      if (!item) return;
-
-      document.getElementById("modalTitle").innerText = "Edit Transaksi Servis";
-      document.getElementById("rowId").value = item.rowId;
-      document.getElementById("inputTanggal").value = formatTanggalUntukInput(item.Tanggal);
-      document.getElementById("inputKilometer").value = item.Kilometer || "";
-      document.getElementById("inputNama").value = item.Nama || "";
-      document.getElementById("inputNoHP").value = formatNoHP(item.NoHP);
-      document.getElementById("inputMerkMotor").value = item.MerkMotor || "";
-      document.getElementById("inputTipeMotor").value = item.TipeMotor || "";
-      document.getElementById("inputNoPlat").value = item.NoPlat || "";
-      document.getElementById("inputCatatan").value = item.Catatan || "";
-      document.getElementById("inputTanggalBerikutnya").value = formatTanggalUntukInput(item.TanggalBerikutnya);
-
-      document.querySelectorAll('.input-jasa').forEach(i => i.value = "");
-      document.querySelectorAll('.input-biaya').forEach(i => i.value = "");
-
-      if (item.RincianPekerjaan) {
-        const items = item.RincianPekerjaan.split(",");
-        const rows = document.querySelectorAll('.row-pekerjaan');
-        
-        items.forEach((txt, idx) => {
-          if (rows[idx]) {
-            const textTrimmed = txt.trim();
-            const match = textTrimmed.match(/^(.*?)(?:\s*\((?:Rp\.?\s*)?([\d.]+)\))?$/i);
             
-            if (match && match[2]) {
-              rows[idx].querySelector('.input-jasa').value = match[1].trim();
-              rows[idx].querySelector('.input-biaya').value = match[2].replace(/\./g, '');
+            <!-- Footer Info Tabel -->
+            <div class="p-3 bg-slate-700/30 text-xs text-slate-400 flex justify-between items-center border-t border-slate-700">
+                <span id="infoJumlahData">Total Transaksi Tampil: 0</span>
+                <span id="infoTotalPendapatan">Total Pendapatan Tampil: Rp 0</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL FORM TAMBAH / EDIT -->
+    <div id="modalForm" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-8">
+            <div class="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-700/40">
+                <h3 id="modalTitle" class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-emerald-400"></i> Tambah Data Servis</h3>
+                <button onclick="tutupModal()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="formServis" onsubmit="simpanData(event)" class="p-4 sm:p-6 space-y-4 text-xs">
+                <input type="hidden" id="rowId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Tanggal Servis</label>
+                        <input type="date" id="Tanggal" required class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Nama Pelanggan</label>
+                        <input type="text" id="Nama" required placeholder="Cth: Budi Santoso" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Nomor WhatsApp</label>
+                        <input type="text" id="NoHP" required placeholder="Cth: 08123456789" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Merk Motor / Sepeda Listrik</label>
+                        <input type="text" id="MerkMotor" required placeholder="Cth: Uwinfly / Selis" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Tipe Kendaraan</label>
+                        <input type="text" id="TipeMotor" placeholder="Cth: D66i / Emax" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Nomor Plat</label>
+                        <input type="text" id="NoPlat" placeholder="Cth: B 1234 XYZ" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Kilometer (KM)</label>
+                        <input type="text" id="Kilometer" placeholder="Cth: 1500" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Rincian Pekerjaan & Biaya (Pisahkan baris / koma)</label>
+                    <textarea id="RincianPekerjaan" rows="3" required placeholder="Cth: Ganti Kampas Rem (Rp 50.000), Jasa Servis (Rp 25.000)" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Total Biaya (Rp)</label>
+                        <input type="number" id="TotalBiaya" required placeholder="Cth: 75000" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Tanggal Pengingat Servis Berikutnya</label>
+                        <input type="date" id="TanggalBerikutnya" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Catatan Tambahan</label>
+                    <input type="text" id="Catatan" placeholder="Cth: Ban belakang agak botak" class="w-full bg-slate-700 border border-slate-600 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-700">
+                    <button type="button" onclick="tutupModal()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 px-4 py-2 rounded-xl font-medium transition">Batal</button>
+                    <button type="submit" id="btnSimpan" class="bg-emerald-500 hover:bg-emerald-600 text-slate-900 px-5 py-2 rounded-xl font-bold shadow transition">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL STRUK / PREVIEW GAMBAR STRUK -->
+    <div id="modalStruk" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white text-slate-900 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden my-8 p-6 text-xs font-mono relative">
+            
+            <!-- Area Kanvas Struk untuk Cetak/Download -->
+            <div id="areaStrukCetak" class="bg-white text-slate-900 p-2">
+                <div class="text-center mb-4">
+                    <div class="inline-block bg-slate-900 text-emerald-400 p-2 rounded-xl font-bold mb-1"><i class="fa-solid fa-bolt"></i></div>
+                    <h3 class="font-bold text-sm tracking-wider">MF.EV SERVICE</h3>
+                    <p class="text-[10px] text-slate-500">Spesialis Sepeda Listrik dan Motor Listrik</p>
+                </div>
+                <div class="border-t border-dashed border-slate-400 my-2"></div>
+                
+                <!-- BAGIAN DATA PELANGGAN YANG DIUPDATE SESUAI PERMINTAAN -->
+                <div class="font-bold text-[11px] mb-1 text-slate-700">DATA PELANGGAN</div>
+                <div class="space-y-1 text-[11px] mb-3">
+                    <div class="flex justify-between"><span>TANGGAL:</span> <span id="strukTanggal">-</span></div>
+                    <div class="flex justify-between"><span>NAMA:</span> <span id="strukNama">-</span></div>
+                    <div class="flex justify-between"><span>NO HP:</span> <span id="strukNoHp">-</span></div>
+                    <div class="flex justify-between"><span>KENDARAAN:</span> <span id="strukKendaraan">-</span></div>
+                    <div class="flex justify-between"><span>PLAT/KM:</span> <span id="strukPlatKm">-</span></div>
+                </div>
+
+                <div class="border-t border-dashed border-slate-400 my-2"></div>
+                <div class="font-bold text-[11px] mb-1 text-slate-700">RINCIAN PEKERJAAN:</div>
+                <div id="strukRincian" class="space-y-1 text-[11px] mb-3">
+                    <!-- Dinamis Rincian -->
+                </div>
+
+                <div class="border-t border-dashed border-slate-400 my-2"></div>
+                <div class="flex justify-between font-bold text-xs mb-3">
+                    <span>TOTAL:</span> <span id="strukTotal" class="text-emerald-700">-</span>
+                </div>
+
+                <div class="border-t border-dashed border-slate-400 my-2"></div>
+                <div class="font-bold text-[11px] mb-1 text-slate-700">CATATAN:</div>
+                <div id="strukCatatan" class="text-[11px] text-slate-600 mb-4 italic">-</div>
+
+                <div class="text-center text-[10px] text-slate-500 mt-4 border-t border-dashed border-slate-300 pt-2">
+                    Terima kasih atas kunjungan Anda!<br>Simpan struk ini sebagai bukti.
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Struk -->
+            <div class="flex flex-col gap-2 mt-6 pt-3 border-t border-slate-200 no-print">
+                <button onclick="cetakStruk()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-print"></i> Cetak</button>
+                <button onclick="kirimWhatsAppStrukTerpilih()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp"></i> WA Teks</button>
+                <button onclick="tutupModalStruk()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 px-3 rounded-xl font-bold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Aplikasi -->
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqWJIOlaG2C7E787QMzarAwY028AxV2iKJun_tU0M5VKash02eitSsId4Wqsl8/exec";
+        let rawData = [];
+        let currentStrukItem = null;
+        let isSortDesc = true;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            initDarkMode();
+            muatData();
+        });
+
+        function initDarkMode() {
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                updateDarkModeUI(true);
             } else {
-              rows[idx].querySelector('.input-jasa').value = textTrimmed;
+                document.documentElement.classList.remove('dark');
+                updateDarkModeUI(false);
             }
-          }
-        });
-      }
-      
-      hitungTotalBiaya();
+        }
 
-      document.getElementById("modalForm").classList.remove("hidden");
-    }
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateDarkModeUI(isDark);
+        }
 
-    function hapusRow(rowId) {
-      if (!confirm("Apakah Anda yakin ingin menghapus transaksi ini?")) return;
+        function updateDarkModeUI(isDark) {
+            const icon = document.getElementById('iconDarkMode');
+            const text = document.getElementById('textDarkMode');
+            if (isDark) {
+                icon.className = "fa-solid fa-sun text-amber-400";
+                text.innerText = "Terang";
+            } else {
+                icon.className = "fa-solid fa-moon text-slate-300";
+                text.innerText = "Gelap";
+            }
+        }
 
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "hapus", rowId: rowId })
-      })
-      .then(() => {
-        alert("Data berhasil dihapus!");
-        muatData();
-      })
-      .catch(err => alert("Gagal menghapus data."));
-    }
+        function formatNoHP(val) {
+            if (!val) return "";
+            let hp = String(val).trim().replace(/[^0-9]/g, "");
+            if (hp.startsWith("0")) hp = "0" + hp.substring(1);
+            return hp;
+        }
 
-    function tutupModal() {
-      document.getElementById("modalForm").classList.add("hidden");
-    }
+        function formatNoHPWhatsApp(val) {
+            if (!val) return "";
+            let hp = String(val).trim().replace(/[^0-9]/g, "");
+            if (hp.startsWith("0")) {
+                hp = "62" + hp.substring(1);
+            } else if (hp.startsWith("62")) {
+                hp = hp;
+            }
+            return hp;
+        }
 
-    function simpanKontakVCF(nama, noHP) {
-      if (!noHP) return alert("Nomor HP tidak ada!");
-      const formatHP = noHP.startsWith("0") ? "+62" + noHP.substring(1) : noHP;
-      const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${nama} (MF.EV)\nTEL;TYPE=CELL:${formatHP}\nEND:VCARD`;
+        function formatTanggalDisplay(tglStr) {
+            if (!tglStr) return "-";
+            if (tglStr.includes("-")) {
+                let parts = tglStr.split("-");
+                if (parts[0].length === 4) {
+                    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+                }
+            }
+            return tglStr;
+        }
 
-      const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = nama.replace(/[^a-zA-Z0-9]/g, "_") + "_MFEV.vcf";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
+        async function muatData() {
+            try {
+                let res = await fetch(SCRIPT_URL);
+                let json = await res.json();
+                if (Array.isArray(json)) {
+                    rawData = json;
+                } else {
+                    rawData = [];
+                }
+                isiDropdownFilter();
+                renderTabel();
+                hitungStatistik();
+            } catch (err) {
+                console.error("Gagal memuat data:", err);
+                document.getElementById("tabelData").innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-400">Gagal memuat data dari server. Periksa koneksi Anda.</td></tr>`;
+            }
+        }
 
-    function formatTanggalUntukInput(str) {
-      if (!str) return "";
-      if (str.includes("T")) str = str.split("T")[0];
-      if (str.includes("/")) {
-        const p = str.split("/");
-        if (p.length === 3) return p[2] + "-" + p[1].padStart(2,'0') + "-" + p[0].padStart(2,'0');
-      }
-      if (str.includes("-")) {
-        const p = str.split("-");
-        if (p[0].length === 4) return str; 
-        if (p[2].length === 4) return p[2] + "-" + p[1].padStart(2,'0') + "-" + p[0].padStart(2,'0');
-      }
-      return str;
-    }
+        function isiDropdownFilter() {
+            let merkSet = new Set();
+            let bulanSet = new Set();
+            let tahunSet = new Set();
 
-    function formatTanggalDisplay(str) {
-      if (!str) return "-";
-      const iso = formatTanggalUntukInput(str);
-      const p = iso.split("-");
-      if (p.length === 3) return p[2] + "-" + p[1] + "-" + p[0];
-      return str;
-    }
-  </script>
+            rawData.forEach(item => {
+                if (item.MerkMotor) merkSet.add(item.MerkMotor.trim());
+                if (item.Tanggal) {
+                    let parts = item.Tanggal.split("-");
+                    if (parts.length === 3) {
+                        let thn = parts[0].length === 4 ? parts[0] : parts[2];
+                        let bln = parts[0].length === 4 ? parts[1] : parts[1];
+                        if (thn) tahunSet.add(thn);
+                        if (bln) bulanSet.add(bln);
+                    }
+                }
+            });
+
+            let merkSel = document.getElementById("filterMerk");
+            let currMerk = merkSel.value;
+            merkSel.innerHTML = '<option value="">Semua Merk</option>';
+            Array.from(merkSet).sort().forEach(m => {
+                merkSel.innerHTML += `<option value="${m}">${m}</option>`;
+            });
+            merkSel.value = currMerk;
+
+            let blnSel = document.getElementById("filterBulan");
+            let currBln = blnSel.value;
+            let namaBulan = { "01": "Januari", "02": "Februari", "03": "Maret", "04": "April", "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus", "09": "September", "10": "Oktober", "11": "November", "12": "Desember" };
+            blnSel.innerHTML = '<option value="">Semua Bulan</option>';
+            Array.from(bulanSet).sort().forEach(b => {
+                blnSel.innerHTML += `<option value="${b}">${namaBulan[b] || b}</option>`;
+            });
+            blnSel.value = currBln;
+
+            let thnSel = document.getElementById("filterTahun");
+            let currThn = thnSel.value;
+            thnSel.innerHTML = '<option value="">Semua Tahun</option>';
+            Array.from(tahunSet).sort().forEach(t => {
+                thnSel.innerHTML += `<option value="${t}">${t}</option>`;
+            });
+            thnSel.value = currThn;
+        }
+
+        function renderTabel() {
+            let fMerk = document.getElementById("filterMerk").value.toLowerCase();
+            let fBulan = document.getElementById("filterBulan").value;
+            let fTahun = document.getElementById("filterTahun").value;
+            let fCari = document.getElementById("inputCari").value.toLowerCase();
+
+            let filtered = rawData.filter(item => {
+                let tgl = String(item.Tanggal || "");
+                let cocokMerk = !fMerk || String(item.MerkMotor || "").toLowerCase().includes(fMerk);
+                
+                let matchBulan = true;
+                let matchTahun = true;
+                if (tgl.includes("-")) {
+                    let p = tgl.split("-");
+                    if (p[0].length === 4) {
+                        if (fTahun && p[0] !== fTahun) matchTahun = false;
+                        if (fBulan && p[1] !== fBulan) matchBulan = false;
+                    } else {
+                        if (fTahun && p[2] !== fTahun) matchTahun = false;
+                        if (fBulan && p[1] !== fBulan) matchBulan = false;
+                    }
+                }
+
+                let gabungTeks = `${item.Nama} ${item.NoHP} ${item.MerkMotor} ${item.TipeMotor} ${item.NoPlat} ${item.RincianPekerjaan}`.toLowerCase();
+                let cocokCari = !fCari || gabungTeks.includes(fCari);
+
+                return cocokMerk && matchBulan && matchTahun && cocokCari;
+            });
+
+            filtered.sort((a, b) => {
+                let da = new Date(a.Tanggal);
+                let db = new Date(b.Tanggal);
+                return isSortDesc ? db - da : da - db;
+            });
+
+            let tbody = document.getElementById("tabelData");
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada data ditemukan.</td></tr>`;
+                document.getElementById("infoJumlahData").innerText = "Total Transaksi Tampil: 0";
+                document.getElementById("infoTotalPendapatan").innerText = "Total Pendapatan Tampil: Rp 0";
+                return;
+            }
+
+            let totalPendapatan = 0;
+            let html = "";
+
+            filtered.forEach(item => {
+                let biayaNum = parseFloat(String(item.TotalBiaya || "0").replace(/[^0-9]/g, "")) || 0;
+                totalPendapatan += biayaNum;
+                let tglDisp = formatTanggalDisplay(item.Tanggal);
+                let kendaraanStr = `${item.MerkMotor || ""} ${item.TipeMotor || ""}`.trim();
+                let platStr = item.NoPlat ? `Plat: ${item.NoPlat}` : "Plat: -";
+                let statusDihubungi = (item.SudahDihubungi === true || item.SudahDihubungi === "TRUE");
+
+                html += `
+                    <tr class="hover:bg-slate-700/30 transition">
+                        <td class="p-3 font-medium whitespace-nowrap">${tglDisp}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-slate-200">${item.Nama || "-"}</div>
+                            <div class="text-slate-400 text-[11px]">${item.NoHP || "-"}</div>
+                        </td>
+                        <td class="p-3">
+                            <div class="font-semibold text-slate-200">${kendaraanStr}</div>
+                            <div class="text-slate-400 text-[11px]">${platStr} (KM: ${item.Kilometer || "-"})</div>
+                        </td>
+                        <td class="p-3 whitespace-nowrap">${item.Kilometer || "-"}</td>
+                        <td class="p-3">
+                            <div class="text-slate-300 max-w-xs truncate">${item.RincianPekerjaan || "-"}</div>
+                            <div class="text-emerald-400 font-bold mt-0.5">Rp ${biayaNum.toLocaleString('id-ID')}</div>
+                        </td>
+                        <td class="p-3 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="bukaStruk(${item.rowId})" title="Struk" class="bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white p-2 rounded-lg transition"><i class="fa-solid fa-receipt"></i></button>
+                                <button onclick="kirimWhatsAppLangsung(${item.rowId})" title="Kirim WA Pengingat" class="bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white p-2 rounded-lg transition"><i class="fa-brands fa-whatsapp"></i></button>
+                                <button onclick="editData(${item.rowId})" title="Edit" class="bg-amber-500/20 text-amber-400 hover:bg-amber-500 hover:text-slate-900 p-2 rounded-lg transition"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="hapusData(${item.rowId})" title="Hapus" class="bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white p-2 rounded-lg transition"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            document.getElementById("infoJumlahData").innerText = `Total Transaksi Tampil: ${filtered.length}`;
+            document.getElementById("infoTotalPendapatan").innerText = `Total Pendapatan Tampil: Rp ${totalPendapatan.toLocaleString('id-ID')}`;
+        }
+
+        function sortTabel(kolom) {
+            isSortDesc = !isSortDesc;
+            renderTabel();
+        }
+
+        function hitungStatistik() {
+            let now = new Date();
+            let blnIni = String(now.getMonth() + 1).padStart(2, '0');
+            let thnIni = String(now.getFullYear());
+
+            let omset = 0;
+            let unitCount = 0;
+            let pengingatCount = 0;
+
+            rawData.forEach(item => {
+                let tgl = String(item.Tanggal || "");
+                if (tgl.includes("-")) {
+                    let p = tgl.split("-");
+                    let thn = p[0].length === 4 ? p[0] : p[2];
+                    let bln = p[0].length === 4 ? p[1] : p[1];
+                    
+                    if (thn === thnIni && bln === blnIni) {
+                        omset += parseFloat(String(item.TotalBiaya || "0").replace(/[^0-9]/g, "")) || 0;
+                        unitCount++;
+                    }
+                }
+
+                if (item.TanggalBerikutnya) {
+                    let tglBeri = String(item.TanggalBerikutnya);
+                    if (tglBeri.includes("-")) {
+                        let p = tglBeri.split("-");
+                        let thn = p[0].length === 4 ? p[0] : p[2];
+                        let bln = p[0].length === 4 ? p[1] : p[1];
+                        if (thn === thnIni && bln === blnIni) {
+                            pengingatCount++;
+                        }
+                    }
+                }
+            });
+
+            document.getElementById("statOmset").innerText = `Rp ${omset.toLocaleString('id-ID')}`;
+            document.getElementById("statUnit").innerText = `${unitCount} Unit`;
+            document.getElementById("statPengingat").innerText = `${pengingatCount} Pelanggan`;
+        }
+
+        function bukaModalTambah() {
+            document.getElementById("formServis").reset();
+            document.getElementById("rowId").value = "";
+            document.getElementById("modalTitle").innerHTML = `<i class="fa-solid fa-pen-to-square text-emerald-400"></i> Tambah Data Servis`;
+            let today = new Date().toISOString().split('T')[0];
+            document.getElementById("Tanggal").value = today;
+            document.getElementById("modalForm").classList.remove("hidden");
+        }
+
+        function tutupModal() {
+            document.getElementById("modalForm").classList.add("hidden");
+        }
+
+        function editData(rowId) {
+            let item = rawData.find(d => Number(d.rowId) === Number(rowId));
+            if (!item) return;
+
+            document.getElementById("rowId").value = item.rowId;
+            document.getElementById("Tanggal").value = item.Tanggal || "";
+            document.getElementById("Nama").value = item.Nama || "";
+            document.getElementById("NoHP").value = item.NoHP || "";
+            document.getElementById("MerkMotor").value = item.MerkMotor || "";
+            document.getElementById("TipeMotor").value = item.TipeMotor || "";
+            document.getElementById("NoPlat").value = item.NoPlat || "";
+            document.getElementById("Kilometer").value = item.Kilometer || "";
+            document.getElementById("RincianPekerjaan").value = item.RincianPekerjaan || "";
+            document.getElementById("TotalBiaya").value = item.TotalBiaya || "";
+            document.getElementById("TanggalBerikutnya").value = item.TanggalBerikutnya || "";
+            document.getElementById("Catatan").value = item.Catatan || "";
+
+            document.getElementById("modalTitle").innerHTML = `<i class="fa-solid fa-pen-to-square text-emerald-400"></i> Edit Data Servis`;
+            document.getElementById("modalForm").classList.remove("hidden");
+        }
+
+        async function simpanData(e) {
+            e.preventDefault();
+            let btn = document.getElementById("btnSimpan");
+            btn.disabled = true;
+            btn.innerText = "Menyimpan...";
+
+            let rowId = document.getElementById("rowId").value;
+            let payload = {
+                action: rowId ? "update" : "create",
+                rowId: rowId ? Number(rowId) : undefined,
+                Tanggal: document.getElementById("Tanggal").value,
+                Nama: document.getElementById("Nama").value,
+                NoHP: document.getElementById("NoHP").value,
+                MerkMotor: document.getElementById("MerkMotor").value,
+                TipeMotor: document.getElementById("TipeMotor").value,
+                NoPlat: document.getElementById("NoPlat").value,
+                Kilometer: document.getElementById("Kilometer").value,
+                RincianPekerjaan: document.getElementById("RincianPekerjaan").value,
+                TotalBiaya: document.getElementById("TotalBiaya").value,
+                TanggalBerikutnya: document.getElementById("TanggalBerikutnya").value,
+                Catatan: document.getElementById("Catatan").value
+            };
+
+            try {
+                let res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+
+                alert("Data berhasil disimpan!");
+                tutupModal();
+                muatData();
+            } catch (err) {
+                console.error(err);
+                alert("Terjadi kesalahan saat menyimpan data.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Simpan Data";
+            }
+        }
+
+        async function hapusData(rowId) {
+            if (!confirm("Apakah Anda yakin ingin menghapus data servis ini?")) return;
+
+            try {
+                let res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "hapus", rowId: Number(rowId) })
+                });
+
+                alert("Data berhasil dihapus!");
+                muatData();
+            } catch (err) {
+                console.error(err);
+                alert("Gagal menghapus data.");
+            }
+        }
+
+        function bukaStruk(rowId) {
+            let item = rawData.find(d => Number(d.rowId) === Number(rowId));
+            if (!item) return;
+            currentStrukItem = item;
+
+            document.getElementById("strukTanggal").innerText = formatTanggalDisplay(item.Tanggal);
+            document.getElementById("strukNama").innerText = item.Nama || "-";
+            document.getElementById("strukNoHp").innerText = item.NoHP || "-";
+            document.getElementById("strukKendaraan").innerText = `${item.MerkMotor || ""} ${item.TipeMotor || ""}`.trim();
+            document.getElementById("strukPlatKm").innerText = `${item.NoPlat || "-"} / ${item.Kilometer || "-"} KM`;
+
+            let rincianDiv = document.getElementById("strukRincian");
+            let rincianArr = String(item.RincianPekerjaan || "").split(/,|\n/);
+            let rincianHtml = "";
+            rincianArr.forEach(r => {
+                if (r.trim()) {
+                    rincianHtml += `<div class="flex justify-between"><span>• ${r.trim()}</span></div>`;
+                }
+            });
+            rincianDiv.innerHTML = rincianHtml || `<div>• Servis Kendaraan Listrik</div>`;
+
+            let biayaNum = parseFloat(String(item.TotalBiaya || "0").replace(/[^0-9]/g, "")) || 0;
+            document.getElementById("strukTotal").innerText = `Rp ${biayaNum.toLocaleString('id-ID')}`;
+            document.getElementById("strukCatatan").innerText = item.Catatan || "-";
+
+            document.getElementById("modalStruk").classList.remove("hidden");
+        }
+
+        function tutupModalStruk() {
+            document.getElementById("modalStruk").classList.add("hidden");
+            currentStrukItem = null;
+        }
+
+        function cetakStruk() {
+            window.print();
+        }
+
+        function kirimWhatsAppLangsung(rowId) {
+            let item = rawData.find(d => Number(d.rowId) === Number(rowId));
+            if (!item) return;
+            currentStrukItem = item;
+            kirimWhatsAppStrukTerpilih();
+        }
+
+        function kirimWhatsAppStrukTerpilih() {
+            let item = currentStrukItem;
+            if (!item) return;
+
+            let noHp = formatNoHPWhatsApp(item.NoHP);
+            if (!noHp) {
+                alert("Nomor WhatsApp pelanggan tidak valid atau kosong!");
+                return;
+            }
+
+            let pesan = `Halo Kak *${item.Nama || 'Pelanggan'}*,\n\n` +
+                        `Terima kasih telah melakukan servis kendaraan *${item.MerkMotor || ''} ${item.TipeMotor || ''}* di *MF.EV SERVICE*.\n\n` +
+                        `📋 *RINCIAN SERVIS*:\n` +
+                        `• Tanggal: ${formatTanggalDisplay(item.Tanggal)}\n` +
+                        `• Rincian: ${item.RincianPekerjaan || '-'}\n` +
+                        `• Total Biaya: *Rp ${parseFloat(String(item.TotalBiaya || '0').replace(/[^0-9]/g, '')).toLocaleString('id-ID')}*\n` +
+                        (item.Catatan ? `• Catatan: ${item.Catatan}\n` : '') +
+                        `\nTerima kasih atas kepercayaannya! Silakan simpan pesan ini sebagai bukti servis. ⚡`;
+
+            let url = `https://wa.me/${noHp}?text=${encodeURIComponent(pesan)}`;
+            window.open(url, '_blank');
+        }
+    </script>
 </body>
 </html>
